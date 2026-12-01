@@ -1,6 +1,6 @@
 param(
     # Where to install: codex (~/.codex/skills), claude (~/.claude/skills), agents (~/.agents/skills), or all.
-    [ValidateSet("codex", "claude", "agents", "all")]
+    # Several targets: -Target codex,claude (also works through `powershell -File`, where it arrives as one string).
     [string[]]$Target = @("codex", "claude"),
     # Install into this skills folder instead (overrides -Target).
     [string]$SkillsDir,
@@ -16,7 +16,11 @@ if ($SkillsDir) {
     $roots += $SkillsDir
 } else {
     $map = @{ codex = ".codex\skills"; claude = ".claude\skills"; agents = ".agents\skills" }
-    $names = if ($Target -contains "all") { @("codex", "claude", "agents") } else { $Target }
+    $names = @($Target | ForEach-Object { $_ -split "," } | ForEach-Object { $_.Trim().ToLower() } | Where-Object { $_ })
+    foreach ($name in $names) {
+        if (-not ($map.ContainsKey($name) -or $name -eq "all")) { throw "Unknown -Target '$name'; use codex, claude, agents or all" }
+    }
+    if ($names -contains "all") { $names = @("codex", "claude", "agents") }
     foreach ($name in $names) { $roots += (Join-Path $env:USERPROFILE $map[$name]) }
 }
 

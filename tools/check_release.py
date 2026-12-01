@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = [
-    "README.md", "CHANGELOG.md", "install.ps1", "install.sh",
+    "README.md", "CHANGELOG.md", "LICENSE", "install.ps1", "install.sh",
     "helper-paper/SKILL.md", "helper-paper/config.example.json", "helper-paper/agents/openai.yaml",
     "helper-paper/references/daily-loop.md", "helper-paper/references/finding-papers.md",
     "helper-paper/references/quality-card.md", "helper-paper/references/reading-coach.md",

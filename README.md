@@ -80,3 +80,7 @@ v2 去掉了 v1 的整篇翻译链：gpt_academic、ChatPaper、MiMo/DeepSeek �
 python -m unittest discover -s tests
 python tools/check_release.py      # 发布前检查：密钥、个人路径、必需文件、单元测试
 ```
+
+## 许可证
+
+[MIT](LICENSE)：可以自由使用、修改和再发布，保留版权声明即可。

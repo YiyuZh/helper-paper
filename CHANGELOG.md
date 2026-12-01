@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.1 (2026-12)
+
+- Released under the MIT License (`LICENSE`).
+
 ## 2.0.0 (2026-12)
 
 Rebuilt from a real reading project: what helped a beginner read, and what only looked busy.

@@ -1,4 +1,4 @@
 interface:
   display_name: "Helper Paper"
-  short_description: "每日论文阅读候选筛选精读含金量判断与审稿人教练完整流程"
-  default_prompt: "Use $helper-paper to start my daily paper reading workflow."
+  short_description: "围绕研究问题找论文（已发表优先）、判断含金量、逐段带读、检查理解"
+  default_prompt: "Use $helper-paper to start my day: what should I read today?"

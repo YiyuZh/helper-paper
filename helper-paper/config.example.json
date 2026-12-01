@@ -1,15 +1,18 @@
 {
   "vault_root": "%USERPROFILE%\\Documents\\helper-paper-vault\\paper",
-  "external_tools_root": "%USERPROFILE%\\helper-paper-external-tools",
-  "codex_skills_dir": "%USERPROFILE%\\.codex\\skills",
-  "default_provider": "auto",
-  "production_provider": "deepseek",
-  "production_model": "deepseek-v4-pro",
-  "fallback_provider": "mimo",
-  "fallback_model": "mimo-v2.5-pro",
+  "research_question": "",
+  "directions": {
+    "example: evidence and citation": {
+      "query": "attribution retrieval augmented generation",
+      "terms": ["attribution", "citation", "grounded", "faithful", "verifiab"]
+    }
+  },
+  "top_venues": [],
+  "daily_max": 1,
   "notes": [
-    "Copy this file to config.local.json or set environment variables instead.",
-    "Environment variables override these values: HELPER_PAPER_VAULT_ROOT, HELPER_PAPER_EXTERNAL_TOOLS_ROOT, HELPER_PAPER_CODEX_SKILLS_DIR.",
-    "Do not store API keys in this file."
+    "Copy this file to config.local.json next to SKILL.md and edit it there; config.local.json is never committed.",
+    "research_question: one or two sentences in your own words. directions: 1-8, each a 3-5 word arXiv query plus lowercase relevance terms.",
+    "top_venues: extra flagship venues of your field, e.g. [\"CHI\", \"ICSE\"]. HELPER_PAPER_VAULT_ROOT overrides vault_root.",
+    "No API key is needed. Do not put keys or passwords in this file."
   ]
 }

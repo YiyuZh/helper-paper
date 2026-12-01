@@ -57,3 +57,6 @@ helper-paper.backup-*/
 helper-paper-skill.backup-*/
 gpt-academic.backup-*/
 chatpaper.backup-*/
+
+# Skill evaluation workspaces
+*-workspace/

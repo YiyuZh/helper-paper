@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: quality-card-unreviewed-preprint
+expected_outcome: |
+  Checks the paper's arXiv record, says plainly that it is an unreviewed preprint, answers 含金量 through review status, evidence, novelty and usefulness, agrees with the fair part of the criticism, corrects what is inaccurate with evidence from the paper, and gives a clear verdict with a published alternative or role for the paper.

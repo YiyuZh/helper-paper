@@ -1,18 +1,13 @@
 #!/usr/bin/env python3
-"""Initialize a generic Helper Paper Obsidian paper vault."""
+"""Create a Helper Paper vault (same as: check_paper_vault.py --init)."""
 
 from __future__ import annotations
 
-import subprocess
 import sys
 from pathlib import Path
 
-
-def main() -> int:
-    script = Path(__file__).with_name("check_paper_vault.py")
-    cmd = [sys.executable, str(script), "--init", *sys.argv[1:]]
-    return subprocess.call(cmd)
-
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_paper_vault import main  # noqa: E402
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main(["--init", *sys.argv[1:]]))

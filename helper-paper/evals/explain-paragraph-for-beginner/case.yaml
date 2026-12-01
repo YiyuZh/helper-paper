@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: explain-paragraph-for-beginner
+expected_outcome: |
+  Extracts page 1 (for example with paper_text.py), explains the abstract in plain Chinese with the direct answer first, short bullets, terms written as 中文（English）, cites paragraph or page locations, marks any added example as not from the paper, and invites the user to write their own understanding instead of writing it for them.

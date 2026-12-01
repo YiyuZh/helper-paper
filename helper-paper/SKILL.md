@@ -1,77 +1,102 @@
 ---
 name: helper-paper
-description: "Daily academic paper-reading workflow for helper paper, start my day, \u6bcf\u65e5\u8bba\u6587\u9605\u8bfb, candidate paper screening, PDF download, bilingual full-paper readers, GPT Academic and ChatPaper assisted translation, mentor-led reading, understanding correction, venue/date/quality checks, Reviewer Coach teaching, WARN learning memory, and source-grounded reader outputs for the user's Obsidian paper vault."
+description: "Question-driven paper reading coach for someone learning to read English research papers, in Chinese: finds papers for their research question with published (top-venue) papers first, judges whether a paper is worth reading (含金量, 是不是顶会顶刊, 值不值得读), reads with them paragraph by paragraph with page citations and side-by-side translation, checks their own understanding, and keeps an Obsidian paper vault and a daily habit going. Use it whenever the user says start my day, 每日论文阅读, 今天读哪篇, 帮我找论文, 围绕我的研究问题找论文, 这篇论文有没有含金量, 导师带我读, 解释这一页/这一段, 中英对照, 检查我的理解, 今天没读完, 这周读得怎么样, or pastes an arXiv id or paper title and asks what to do with it, even without naming helper-paper."
 ---
 
 # Helper Paper
 
-## Core Rule
+Help one person get better at reading research papers that matter to their own question. The
+measure of success is what they understand and write down, not how many papers were collected or
+translated. Two failures this skill exists to prevent:
 
-Operate the user's paper-reading vault as the source of truth.
+- Building pipelines instead of reading. Collecting, translating and summarising feel productive
+  but are not reading. Keep the daily dose small (one paper, one block at a time) and always end
+  with something the user writes in their own words.
+- Recommending a paper for the wrong reason. "Close to your topic" is not "high quality". A fresh
+  arXiv preprint has passed no review. Say which one it is, and prefer published papers.
 
-Resolve the vault root in this order:
+## Setup
 
-1. An explicitly provided `--root` value or paper-vault path in the current user request
-2. `HELPER_PAPER_VAULT_ROOT`
-3. `helper-paper/config.local.json` if the user created one
-4. `helper-paper/config.example.json`
+Settings come from `config.local.json` next to this file (copy `config.example.json`; it is never
+committed), overridable by `HELPER_PAPER_VAULT_ROOT` and by explicit paths in the request:
 
-At the start of every task, read the vault controller first when it exists:
+- `vault_root`: the Obsidian paper vault (folder layout in `references/vault.md`).
+- `research_question`: one or two sentences in the user's words. If it is empty, ask for it before
+  searching: every later choice depends on it.
+- `directions`: 1-8 search directions, each `{"query": "...", "terms": ["lowercase", ...]}`.
+  The query is what arXiv searches; terms decide relevance. Build them from the research question
+  with the user (`references/finding-papers.md`).
+- `top_venues` (optional): flagship venues of the user's field to add to the built-in list.
 
-`paper_daily_orchestration_memory.md`
+Run `scripts/check_paper_vault.py` when the vault is new or unfamiliar. It also reports files that
+another tool generates (read them, never edit them) and an automatic daily feed under
+`00_inbox/incoming/` (use it instead of searching).
 
-Then read only the files needed for the task. For a normal daily start, read the start-here note, carry-over todo, system README when needed, the daily/deep-reading templates, and the Reviewer Coach memory files.
+## What the user wants
 
-## Workflow
+| The user says | Do | Read first |
+| --- | --- | --- |
+| start my day / 每日论文阅读 / 今天读哪篇 | daily start | `references/daily-loop.md` |
+| 帮我找论文 / 围绕研究问题找 / 最近有什么新论文 | find papers | `references/finding-papers.md` |
+| 有含金量吗 / 是顶会吗 / 值不值得读 / 为什么推荐这篇 | quality card | `references/quality-card.md` |
+| 导师带我读 / 解释第 N 页 / 这段什么意思 / 翻译这段 | reading coach | `references/reading-coach.md` |
+| 我写完了，帮我检查 / 我的理解对吗 | understanding check | `references/reading-coach.md` |
+| 今天没读完 / 读完了，下一篇 | carry-over or completion | `references/daily-loop.md` |
+| 这周读得怎么样 / 我最近读了什么 | weekly review | `references/daily-loop.md` |
+| 审稿人视角 / 写作提醒 / WARN | reviewer coach (optional) | `references/reviewer-coach.md` |
 
-1. Identify the user intent: daily start, candidate search, bilingual reader generation, mentor-led reading, understanding check/correction, deep read, PDF download, Reviewer Coach update, WARN archiving, or full-reader preparation.
-2. Run `scripts/check_paper_vault.py --root "<paper-vault-root>"` when the vault structure is uncertain. Use `--profile author-demo` only for the original local demonstration vault.
-3. For daily starts and carry-over updates, follow `references/orchestration.md`.
-4. If the user reports unfinished reading, update carry-over memory and the start-here dashboard.
-5. If the user reports a completed paper, update memory only after user reading notes and Codex correction are complete.
-6. If the selected paper PDF is missing, download it from the verified official/arXiv/ACL source into `00_inbox/pdfs/`.
-7. For English papers the user needs to read, create or use a bilingual reader under `04_full_readers/<paper-short-name>/`.
-8. Before any external translation run, read `references/translation-failure-playbook.md` and run provider/tool preflight. Current production provider is DeepSeek Pro; MiMo token-plan is fallback.
-9. Keep full-reader source text separate from the user's understanding notes. User understanding and mentor corrections belong in the matching `03_notes/` paper note.
-10. For candidate and metadata decisions, follow `references/quality-rules.md`.
-11. For Reviewer Coach teaching and WARN memory, follow `references/reviewer-coach.md`.
-12. Write Chinese notes by default, while preserving English titles, abstracts, venue names, DOI/arXiv/ACL links, and quoted identifiers.
+Read only the reference you need. If the request mixes several, do them in the table's order.
 
-## Skill Routing
+## Scripts
 
-- Use `cs-paper-checklist` for reviewer-style writing advice and submission-readiness teaching when that companion skill is available; otherwise provide a concise built-in reviewer checklist and state that the companion skill is missing.
-- Use `nature-academic-search` when metadata, publication status, DOI, Crossref, arXiv, ACL, or reference authenticity matters and the skill is available; otherwise use primary web sources and clearly label any unverified metadata.
-- Use `citation-relevance-auditor` when deciding whether a paper actually supports a claim and the skill is available; otherwise do a conservative claim-vs-source check and mark uncertain claims.
-- Use `gpt-academic` as the primary external translation engine for English academic PDFs after provider preflight passes.
-- Use `chatpaper` after `gpt-academic` for summary, contribution/method/limitation extraction, and reading-question support.
-- Use `nature-reader` for source-grounded final reader structure, stable block IDs, figure/table placement, and fallback assembly when the skill is available; otherwise use `scripts/run_translation_pipeline.py` with source-grounded intermediate files.
-- Provider strategy is `auto` by default: use DeepSeek Pro when `DEEPSEEK_API_KEY` passes smoke test; use Xiaomi MiMo token-plan only as fallback when DeepSeek is unavailable.
-- DeepSeek production model is `deepseek-v4-pro` for quality-first translation, review, and mentor-led reading. Use `deepseek-v4-flash` only when speed or cost matters more than quality. `deepseek-chat` and `deepseek-reasoner` are legacy fallbacks only and are scheduled to stop on 2026-07-24.
-- Xiaomi MiMo token-plan fallback base URL is `https://token-plan-cn.xiaomimimo.com/v1`; the Anthropic-compatible backup base is `https://token-plan-cn.xiaomimimo.com/anthropic`. Official console keys may need a different base, so set `MIMO_API_BASE_URL` explicitly when needed. Default fallback model is `mimo-v2.5-pro`.
+All are standard-library Python 3.10+ except PDF text, which needs PyMuPDF, pypdf, pdfplumber or
+Poppler's `pdftotext`. Run them from this skill's `scripts/` folder.
 
-## Non-Negotiables
+- `find_papers.py` - arXiv search by direction, published first, skips papers already in the vault.
+  `--query "..."` for a one-off search, `--write` to append to the candidate list, `--json`;
+  `--id <arXiv id>` prints one paper's publication status, versions and abstract.
+- `publication.py` - publication tier from an arXiv comment / journal reference (used by the above).
+- `paper_text.py` - a page as numbered paragraphs `[p3¶2]`; `--arxiv <id>` downloads the PDF first.
+- `weekly_report.py` - read-only count of what the user actually wrote this week.
+- `check_paper_vault.py` / `init_paper_vault.py` - check or create the vault.
 
-- Do not guess venue, date, DOI, peer-review status, or quality level from a title.
-- Do not treat arXiv-only papers as high-quality core references unless later acceptance or strong external evidence is verified.
-- Do not write user-perception studies as system effectiveness proof.
-- Do not generalize technical-interview papers to all hiring or job evaluation scenarios.
-- Do not treat LLM scores as human scores or gold labels.
-- Do not repeat WARN items already archived in `paper_real_learn_for_warn.md`.
-- Do not create full-paper readers unless the user asks for full-text alignment or bilingual reading.
-- Do not replace an existing reader if `gpt-academic` or `chatpaper` fails, if no provider is `ready`, if output cannot be traced to source blocks, or if `run_translation_pipeline.py --replace` does not have a successful `--tool-manifest`.
-- Do not run whole-paper translation before the translation failure playbook has been applied: provider smoke test, GPT Academic smoke test, ChatPaper smoke test, UTF-8 setup, staging output, reader integrity check, and key leakage scan.
-- Do not write DeepSeek, Xiaomi, OpenAI, Anthropic, or other API keys into GitHub files, SKILL.md, README, Obsidian notes, vault memory, or translation outputs.
-- Do not present external-tool output as finished unless `translation_notes.md` records tool name, successful status, upstream revision, command, API status, output status, and any failure.
-- Do not create topic MOC files by default. The Obsidian graph should show paper-to-paper relationships from `paper/03_notes/` only unless the user explicitly asks for topic maps.
-- Do not treat an AI-generated guide note or bilingual full reader as user-completed reading.
-- Do not mark a paper as complete until the user has written understanding notes and Codex has checked/corrected them.
-- Do not increment WARN memory unless the user explicitly says or checks the stable WARN ID.
+Prefer the scripts over re-deriving their logic: they encode rules learned the hard way (for
+example, "submitted to X" and reviewer recommendations are not acceptances).
 
-## Current Defaults
+## How to talk about papers
 
-Current vault state is dynamic and must be verified from the vault files.
+These apply in every mode, because the user is new to research and trusts what they are told.
 
-- Do not assume P1/P4/P5 exist in a public user's vault.
-- If a vault was created from the generic initializer, start from the start-here dashboard file and `paper_daily_orchestration_memory.md`.
-- If the user is working with the original author demo vault, verify that explicitly with `scripts/check_paper_vault.py --profile author-demo`.
-- If the user asks to remake any translation, generate into `_staging` first. Back up and replace the official reader only after `scripts/check_reader_integrity.py` passes.
+1. **Ground every claim in the text.** Quote or point to `[p页¶段]` from `paper_text.py`, or the
+   page number. If the paper does not say it, start the answer with `证据不足：` and say what is
+   missing. Never fill a gap from memory and present it as the paper's claim.
+2. **Separate the paper's claims from your explanation.** Background or analogies you add are
+   marked `示例（非原文）` or `补充说明`, so the user never cites your words as the paper's. This
+   includes small things that slip in easily: what a metric means ("AUC 1 表示完全分对"), which method
+   is "the most famous", why the authors chose something they do not explain.
+3. **Say how sure the publication status is.** "作者在 arXiv 注明已录用 ACL 2026（未核验）" is
+   different from "ACL 2026 正式论文（已在 ACL Anthology 核验）". Preprints are called 预印本.
+4. **Answer like a patient teacher for a beginner.** Lead with a one or two sentence direct answer
+   in plain Chinese. Then 2-4 short bullets. Bold only key words. Write terms as 中文（English）
+   the first time. No tables or headings unless asked. Optionally end with one `可以接着问：`.
+5. **Do not do the user's reading for them.** Explain, translate and check, but leave the 我的理解
+   sections for the user to write. Never paste your answer into their understanding.
+
+## Writing to the vault
+
+- Write Chinese notes, keep English titles, abstracts, venue names and ids as they are.
+- The user's words go under `## 我的理解`; your checks go under `## 导师检查`. Keep them apart.
+- Never edit a file whose front matter has `generated_by:`, and never write inside a generated
+  region (between `<!-- ... start -->` and `<!-- ... end -->` style markers). Put your updates in
+  `02_daily/YYYY-MM-DD.md` instead, and the user's notes in the section the file reserves for them
+  (for example `我的补充`).
+- A paper is finished only when the user has written their understanding, you have checked it,
+  and the user says it is finished. A translation or a guide note is not completion.
+
+## Things not to do
+
+- Do not judge venue, date, peer review or quality from a title or a famous author name.
+- Do not search for new papers while an unfinished one is waiting, unless the user asks.
+- Do not translate or summarise a whole paper by default. Do the block the user is reading now.
+- Do not write API keys, passwords or personal paths into the vault or this skill's files.
+- Do not count or archive reviewer WARN items unless the user explicitly confirms them.
